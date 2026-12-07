@@ -22,6 +22,9 @@ fila = threading.Semaphore(int(os.environ.get("CONCORRENCIA", "2")))
 
 
 def base_video():
+    embutido = os.path.join(os.path.dirname(os.path.abspath(__file__)), "base.mp4")
+    if os.path.exists(embutido):
+        return embutido
     if not os.path.exists(BASE_LOCAL):
         if not BASE_URL:
             raise RuntimeError("BASE_VIDEO_URL não configurado")
