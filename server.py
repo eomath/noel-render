@@ -8,7 +8,7 @@ Ao terminar, faz POST em callback_url (mesmo Bearer):
 GET /files/<arquivo>.mp4  -> serve o MP4 pronto por 24h (o site baixa e guarda no bucket).
 GET /health -> ok
 """
-import json, os, threading, time, traceback, urllib.request, uuid, hmac
+import json, urllib.error, os, threading, time, traceback, urllib.request, uuid, hmac
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 import render
 
@@ -37,13 +37,19 @@ def avisar(url, dados):
                                  headers={"Content-Type": "application/json", "Authorization": f"Bearer {SECRET}"})
     for tentativa in range(3):
         try:
-            urllib.request.urlopen(req, timeout=30).read()
+            r = urllib.request.urlopen(req, timeout=30)
+            print("callback ok", r.status, r.read()[:300], flush=True)
             return
-        except Exception:
+        except urllib.error.HTTPError as e:
+            print("callback HTTP", e.code, e.read()[:500], flush=True)
+            time.sleep(3 * (tentativa + 1))
+        except Exception as e:
+            print("callback erro", repr(e), flush=True)
             time.sleep(3 * (tentativa + 1))
 
 
 def trabalhar(job):
+    print("job recebido", job.get("order_id"), job.get("child_index"), flush=True)
     with fila:
         res = {"order_id": job["order_id"], "child_index": job.get("child_index", 0)}
         tmp = os.path.join(OUT, uuid.uuid4().hex)
@@ -63,6 +69,7 @@ def trabalhar(job):
             for f in os.listdir(tmp):
                 os.remove(os.path.join(tmp, f))
             os.rmdir(tmp)
+        print("render fim", res, flush=True)
         avisar(job["callback_url"], res)
 
 
