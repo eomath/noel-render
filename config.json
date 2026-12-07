@@ -1,0 +1,22 @@
+{
+  "_comentario": "Ajuste estes tempos (segundos) e posições (pixels) quando o vídeo base definitivo do Flow ficar pronto.",
+  "largura": 720,
+  "altura": 1280,
+  "base_video_url": "",
+  "nome_audio_em": 8.2,
+  "livro": {
+    "inicio": 15.0,
+    "fim": 22.5,
+    "tempo_escrita": 1.6,
+    "nome_xy": [250, 820],
+    "tam_nome": 64,
+    "cidade_xy": [470, 800],
+    "tam_cidade": 34,
+    "selo_xy": [360, 1010]
+  },
+  "foto": {
+    "xy": [470, 900],
+    "tam": 170,
+    "angulo": 4
+  }
+}
